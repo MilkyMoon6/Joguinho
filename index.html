@@ -1,155 +1,87 @@
-</html>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Jogo Pixel Mobile - Com Efeito Undertale e Espaçamento Correto</title>
+  <title>Teste</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      touch-action: manipulation;
-    }
-
-    body {
-      background-color: #121212;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-around;
-      height: 100vh;
-      font-family: sans-serif;
-      overflow: hidden;
-    }
-
-    .game-container {
-      position: relative;
-      display: inline-block;
-    }
-
-    #gameCanvas {
-      background-color: #388e3c;
-      image-rendering: pixelated;
-      image-rendering: crisp-edges;
-      border: 4px solid #1b5e20;
-      border-radius: 8px;
-      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
-      display: block;
-    }
-
-    .dialog-box {
-      position: absolute;
-      bottom: 12px;
-      left: 12px;
-      right: 12px;
-      background: rgba(20, 15, 25, 0.94);
-      border: 2px solid #f48fb1;
-      border-radius: 8px;
-      padding: 8px 12px;
-      color: #ffffff;
-      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
-      z-index: 10;
-      cursor: pointer;
-    }
-
-    .dialog-box.hidden {
-      display: none;
-    }
-
-    .dialog-name {
-      font-size: 11px;
-      font-weight: bold;
-      color: #f48fb1;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-      margin-bottom: 2px;
-    }
-
-    .dialog-text {
-      font-size: 13px;
-      line-height: 1.3;
-      color: #e0e0e0;
-      white-space: pre-wrap;
-      word-break: break-word;
-    }
-
-    .dialog-hint {
-      font-size: 9px;
-      color: #888;
-      text-align: right;
-      margin-top: 4px;
-    }
-
-    .controls-wrapper {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      width: 90%;
-      max-width: 320px;
-      margin-bottom: 10px;
-    }
-
-    .controls {
-      display: grid;
-      grid-template-columns: repeat(3, 55px);
-      grid-template-rows: repeat(3, 55px);
-      gap: 6px;
-    }
-
-    .btn {
-      background-color: #2a2a2a;
-      color: #ffffff;
-      border: 2px solid #444;
-      border-radius: 12px;
-      font-size: 22px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 0 #111;
-      cursor: pointer;
-    }
-
-    .btn:active {
-      transform: translateY(3px);
-      box-shadow: 0 1px 0 #111;
-      background-color: #444;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+    body { background-color: #121212; display: flex; flex-direction: column; align-items: center; justify-content: space-around; height: 100vh; font-family: sans-serif; overflow: hidden; }
+    .game-container { position: relative; display: flex; justify-content: center; align-items: center; width: 100%; }
+    #gameCanvas { background-color: #388e3c; image-rendering: pixelated; image-rendering: crisp-edges; border: 4px solid #1b5e20; border-radius: 8px; box-shadow: 0 8px 16px rgba(0,0,0,0.5); display: block; width: 90vw; max-width: 340px; height: auto; aspect-ratio: 1 / 1; }
+    .zoom-controls { position: absolute; top: 10px; right: calc(5vw + 10px); display: flex; flex-direction: column; gap: 6px; z-index: 5; }
+    @media (min-width: 378px) { .zoom-controls { right: calc((100% - 340px) / 2 + 10px); } }
+    .btn-zoom { width: 36px; height: 36px; border-radius: 8px; background: rgba(20, 15, 25, 0.85); color: #ffffff; border: 2px solid #444; font-size: 18px; font-weight: bold; display: flex; align-items: center; justify-content: center; box-shadow: 0 3px 6px rgba(0,0,0,0.4); cursor: pointer; }
+    .btn-zoom:active { background-color: #f48fb1; color: #121212; transform: scale(0.95); }
+    .dialog-box { position: absolute; bottom: 12px; left: 12px; right: 12px; background: rgba(20, 15, 25, 0.94); border: 2px solid #f48fb1; border-radius: 8px; padding: 8px 12px; color: #ffffff; box-shadow: 0 4px 10px rgba(0,0,0,0.6); z-index: 10; cursor: pointer; }
+    .dialog-box.hidden { display: none; }
+    .dialog-name { font-size: 11px; font-weight: bold; color: #f48fb1; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 2px; }
+    .dialog-text { font-size: 13px; line-height: 1.3; color: #e0e0e0; white-space: pre-wrap; word-break: break-word; }
+    .dialog-hint { font-size: 9px; color: #888; text-align: right; margin-top: 4px; }
+    .minigame-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(10, 10, 15, 0.94); display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 20; padding: 10px; border-radius: 8px; }
+    .quiz-title, .memory-title { color: #f48fb1; font-size: 14px; font-weight: bold; margin-bottom: 12px; text-align: center; }
+    .quiz-options { display: flex; flex-direction: column; gap: 8px; width: 100%; max-width: 260px; }
+    .btn-choice { background: #2a2a2a; border: 2px solid #f48fb1; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 13px; cursor: pointer; text-align: center; transition: 0.1s; }
+    .btn-choice:active { background: #f48fb1; color: #121212; }
+    .quiz-progress-container { width: 100%; max-width: 260px; height: 8px; background: #333; border-radius: 4px; overflow: hidden; display: flex; margin-bottom: 12px; }
+    .quiz-progress-correct { height: 100%; background: #4caf50; width: 0%; transition: width 0.3s; }
+    .quiz-progress-wrong { height: 100%; background: #e53935; width: 0%; transition: width 0.3s; }
+    .memory-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; width: 100%; max-width: 280px; margin-bottom: 10px; }
+    .memory-card { aspect-ratio: 1 / 1; background: #2196f3; border: 2px solid #fff; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 20px; cursor: pointer; user-select: none; }
+    .memory-card.flipped, .memory-card.matched { background: #ffffff; border-color: #f48fb1; }
+    .score-board { color: #fff; font-size: 12px; display: flex; gap: 12px; margin-bottom: 8px; }
+    .controls-wrapper { display: flex; align-items: center; justify-content: space-between; width: 90%; max-width: 340px; margin-bottom: 10px; }
+    .controls { display: grid; grid-template-columns: repeat(3, 55px); grid-template-rows: repeat(3, 55px); gap: 6px; }
+    .btn { background-color: #2a2a2a; color: #ffffff; border: 2px solid #444; border-radius: 12px; font-size: 22px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 0 #111; cursor: pointer; }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #111; background-color: #444; }
     .btn-up { grid-column: 2; grid-row: 1; }
     .btn-left { grid-column: 1; grid-row: 2; }
     .btn-right { grid-column: 3; grid-row: 2; }
     .btn-down { grid-column: 2; grid-row: 3; }
-
-    .btn-action {
-      width: 70px;
-      height: 70px;
-      border-radius: 50%;
-      background-color: #e91e63;
-      border: 2px solid #f48fb1;
-      font-size: 28px;
-    }
-
-    .btn-action:active {
-      background-color: #c2185b;
-    }
+    .btn-action { width: 70px; height: 70px; border-radius: 50%; background-color: #e91e63; border: 2px solid #f48fb1; font-size: 28px; }
+    .btn-action:active { background-color: #c2185b; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-
   <div class="game-container">
-    <canvas id="gameCanvas" width="256" height="256"></canvas>
-    
+    <canvas id="gameCanvas" width="320" height="320"></canvas>
+    <div class="zoom-controls">
+      <button class="btn-zoom" id="btnZoomIn">🔍+</button>
+      <button class="btn-zoom" id="btnZoomOut">🔍-</button>
+      <button class="btn-zoom" id="btnMusicToggle">🎵</button>
+    </div>
+    <div id="minigameOverlay" class="minigame-overlay hidden">
+      <div id="choiceContainer" class="hidden">
+        <div class="quiz-title">O que vamos jogar agora? 💕</div>
+        <div class="quiz-options">
+          <button class="btn-choice" id="btnChooseMemory">Jogo da Memória 🃏</button>
+          <button class="btn-choice" id="btnChooseQuiz">Perguntas sobre mim ❓</button>
+        </div>
+      </div>
+      <div id="quizContainer" class="hidden">
+        <div class="quiz-progress-container">
+          <div id="quizBarCorrect" class="quiz-progress-correct"></div>
+          <div id="quizBarWrong" class="quiz-progress-wrong"></div>
+        </div>
+        <div id="quizQuestion" class="quiz-title">Pergunta aqui...</div>
+        <div id="quizOptions" class="quiz-options"></div>
+      </div>
+      <div id="memoryContainer" class="hidden">
+        <div class="score-board">
+          <span style="color: #4caf50;">Você: <b id="playerScore">0</b></span>
+          <span style="color: #f48fb1;">Mi amore: <b id="aiScore">0</b></span>
+          <span style="color: #ffeb3b;" id="turnIndicator">Vez: Você</span>
+        </div>
+        <div id="memoryGrid" class="memory-grid"></div>
+      </div>
+    </div>
     <div id="dialogBox" class="dialog-box hidden">
       <div class="dialog-name" id="dialogName">Mi amore 💕</div>
       <div class="dialog-text" id="dialogText">...</div>
       <div class="dialog-hint">Toque para continuar</div>
     </div>
   </div>
-
   <div class="controls-wrapper">
     <div class="controls">
       <button class="btn btn-up" id="btnUp">▲</button>
@@ -157,148 +89,204 @@
       <button class="btn btn-right" id="btnRight">►</button>
       <button class="btn btn-down" id="btnDown">▼</button>
     </div>
-
     <button class="btn btn-action" id="btnAction">💬</button>
   </div>
-
   <script>
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const dialogBox = document.getElementById('dialogBox');
     const dialogText = document.getElementById('dialogText');
     const dialogName = document.getElementById('dialogName');
-
     ctx.imageSmoothingEnabled = false;
-
-    // --- SISTEMA DE ÁUDIO ESTILO UNDERTALE ---
-    let audioCtx = null;
-
+    let zoomLevel = 1.0;
+    const minZoom = 0.75;
+    const maxZoom = 2.0;
+    function changeZoom(delta) { zoomLevel = Math.max(minZoom, Math.min(maxZoom, zoomLevel + delta)); }
+    document.getElementById('btnZoomIn').addEventListener('click', () => changeZoom(0.25));
+    document.getElementById('btnZoomOut').addEventListener('click', () => changeZoom(-0.25));
+    let audioCtx = null, bgMusicPlaying = false, bgMusicInterval = null, isMuted = false;
     function initAudio() {
-      if (!audioCtx) {
-        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      if (audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      if (!bgMusicPlaying && !isMuted) startBgMusic();
     }
-
+    // Melodia mais animada e ritmo mais rápido
+    const musicNotes = [330, 392, 440, 523, 587, 659, 523, 440, 392, 330, 440, 523];
+    let noteIndex = 0;
+    function playNextMusicNote() {
+      if (!audioCtx || audioCtx.state !== 'running' || isMuted) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(musicNotes[noteIndex % musicNotes.length], audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.018, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.2);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.2);
+        noteIndex++;
+      } catch (e) {}
+    }
+    function startBgMusic() {
+      if (bgMusicPlaying) return;
+      bgMusicPlaying = true;
+      bgMusicInterval = setInterval(playNextMusicNote, 220); // Mais rápido e animado
+    }
+    document.getElementById('btnMusicToggle').addEventListener('click', () => {
+      isMuted = !isMuted;
+      document.getElementById('btnMusicToggle').textContent = isMuted ? '🔇' : '🎵';
+      if (!isMuted) initAudio();
+    });
     function playTextBlip() {
+      if (isMuted) return;
       try {
         initAudio();
         if (!audioCtx) return;
-
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
-
         osc.type = 'square';
         osc.frequency.setValueAtTime(320 + Math.random() * 80, audioCtx.currentTime);
-
-        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
         gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
-
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start();
-        osc.stop(audioCtx.currentTime + 0.04);
-      } catch (e) {
-        // Ignora limitações de áudio se existirem
-      }
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+      } catch (e) {}
     }
-
-    // --- CONTROLE DE DIGITAÇÃO CORRIGIDO ---
+    let stepSoundCooldown = 0;
+    function playStepSound() {
+      if (isMuted) return;
+      if (stepSoundCooldown > 0) { stepSoundCooldown--; return; }
+      stepSoundCooldown = 15;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(110 + Math.random() * 20, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.02, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + 0.04);
+      } catch (e) {}
+    }
+    function playCollectSound() {
+      if (isMuted) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, i) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, audioCtx.currentTime + i * 0.07);
+          gain.gain.setValueAtTime(0.03, audioCtx.currentTime + i * 0.07);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.07 + 0.12);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + i * 0.07);
+          osc.stop(audioCtx.currentTime + i * 0.07 + 0.12);
+        });
+      } catch (e) {}
+    }
+    function playHornSound() {
+      if (isMuted) return;
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc1.type = 'sawtooth';
+        osc2.type = 'square';
+        osc1.frequency.setValueAtTime(310, audioCtx.currentTime);
+        osc2.frequency.setValueAtTime(370, audioCtx.currentTime);
+        gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.22);
+        osc1.connect(gain); osc2.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc1.start(); osc2.start();
+        osc1.stop(audioCtx.currentTime + 0.22);
+        osc2.stop(audioCtx.currentTime + 0.22);
+      } catch (e) {}
+    }
+    function playHornThreeTimes() {
+      playHornSound();
+      setTimeout(playHornSound, 280);
+      setTimeout(playHornSound, 560);
+    }
     let currentFullText = "";
     let displayedText = "";
     let charIndex = 0;
     let typingInterval = null;
     let isTyping = false;
 
-    const npcSprite = new Image();
-    npcSprite.src = 'npc.png';
+    const npcSprite = new Image(); npcSprite.src = 'npc.png';
+    const npc2Sprite = new Image(); npc2Sprite.src = 'npc2.png';
+    const lanchesSprite = new Image(); lanchesSprite.src = 'lanches.png';
+    const catSprite = new Image(); catSprite.src = 'cat.png';
 
-    const npc2Sprite = new Image();
-    npc2Sprite.src = 'npc2.png';
+    // Gatinho autônomo que anda sozinho pelo mapa e apita ao se aproximar
+    const catCar = { 
+      x: 0, y: 0, width: 34, height: 34, active: false, speed: 1.1, 
+      direction: 1, isMoving: true, moveTimer: 0, changeDirInterval: 80, nearPlayer: false 
+    };
 
-    const COLS = 4;
-    const ROWS = 4;
+    let pendingQuizStart = false;
+    let pendingCatReward = false;
 
-    const worldWidth = 800;
-    const worldHeight = 800;
+    const COLS = 4, ROWS = 4;
+    const worldWidth = 800, worldHeight = 800;
 
     let isDialogOpen = false;
     let hearts = [];
 
     let questState = 0;
+    let quest1DialogIndex = 0;
 
-    const towelItem = {
-      x: 180,
-      y: 700,
-      width: 24,
-      height: 20,
-      collected: false
-    };
+    const quest1Messages = [
+      "Ainda não achou a toalha? Acho que esqueci ela lá para o sul do mapa!",
+      "Ué, você não sabe qual lado é o sul?... preocupante",
+      "Vai estudar Man...tá precisando..."
+    ];
 
-    const picnicSpot = {
-      x: worldWidth / 2 - 24,
-      y: worldHeight / 2 - 24,
-      width: 48,
-      height: 48,
-      placed: false
-    };
+    function npcHasDialogue() {
+      if (isDialogOpen) return false;
+      if (questState === 0) return true;
+      if (questState === 1 && quest1DialogIndex < quest1Messages.length - 1) return true;
+      if (questState === 2) return true;
+      if (questState === 5) return true;
+      return false;
+    }
 
-    const player = {
-      x: worldWidth / 2 - 16,
-      y: worldHeight / 2 - 16,
-      width: 32,
-      height: 32,
-      speed: 2,
-      direction: 3,
-      frameX: 0,
-      isMoving: false
-    };
+    const towelItem = { x: 180, y: 700, width: 24, height: 20, collected: false };
+    const picnicSpot = { x: worldWidth / 2 - 48, y: worldHeight / 2 - 48, width: 96, height: 96, placed: false };
 
-    const npc2 = {
-      x: worldWidth / 2 + 40,
-      y: worldHeight / 2 - 16,
-      width: 32,
-      height: 32,
-      speed: 1.2,
-      direction: 3,
-      frameX: 0,
-      isMoving: false,
-      moveTimer: 0,
-      changeDirInterval: 90
-    };
+    const player = { x: worldWidth / 2 - 16, y: worldHeight / 2 - 16, width: 32, height: 32, speed: 2, direction: 3, frameX: 0, isMoving: false };
+    const npc2 = { x: worldWidth / 2 + 50, y: worldHeight / 2 - 16, width: 32, height: 32, speed: 1.2, direction: 3, frameX: 0, isMoving: false, moveTimer: 0, changeDirInterval: 90 };
 
     const camera = {
-      x: 0,
-      y: 0,
+      x: 0, y: 0,
       update: function() {
-        this.x = player.x + player.width / 2 - canvas.width / 2;
-        this.y = player.y + player.height / 2 - canvas.height / 2;
-        this.x = Math.max(0, Math.min(this.x, worldWidth - canvas.width));
-        this.y = Math.max(0, Math.min(this.y, worldHeight - canvas.height));
+        const viewW = canvas.width / zoomLevel;
+        const viewH = canvas.height / zoomLevel;
+        this.x = player.x + player.width / 2 - viewW / 2;
+        this.y = player.y + player.height / 2 - viewH / 2;
+        this.x = Math.max(0, Math.min(this.x, worldWidth - viewW));
+        this.y = Math.max(0, Math.min(this.y, worldHeight - viewH));
       }
     };
 
-    let playerAnimTimer = 0;
-    let npc2AnimTimer = 0;
+    let playerAnimTimer = 0, npc2AnimTimer = 0;
     const animSpeed = 8;
-
     const keys = { up: false, down: false, left: false, right: false };
 
-    function resetKeys() {
-      keys.up = false;
-      keys.down = false;
-      keys.left = false;
-      keys.right = false;
-    }
+    function resetKeys() { keys.up = keys.down = keys.left = keys.right = false; }
 
     function isPlayerNear(targetX, targetY, range = 48) {
       const pCenterX = player.x + player.width / 2;
       const pCenterY = player.y + player.height / 2;
-      const dist = Math.hypot(pCenterX - targetX, pCenterY - targetY);
-      return dist < range;
+      return Math.hypot(pCenterX - targetX, pCenterY - targetY) < range;
     }
 
     function spawnHeart() {
@@ -312,9 +300,7 @@
     }
 
     function triggerHearts() {
-      for (let i = 0; i < 4; i++) {
-        setTimeout(() => spawnHeart(), i * 250);
-      }
+      for (let i = 0; i < 4; i++) setTimeout(() => spawnHeart(), i * 250);
     }
 
     function showDialog(name, text) {
@@ -336,10 +322,7 @@
           const char = currentFullText.charAt(charIndex);
           displayedText += char;
           dialogText.textContent = displayedText;
-          
-          if (char !== ' ' && charIndex % 2 === 0) {
-            playTextBlip();
-          }
+          if (char !== ' ' && charIndex % 2 === 0) playTextBlip();
           charIndex++;
         } else {
           clearInterval(typingInterval);
@@ -349,6 +332,7 @@
     }
 
     function interact() {
+      initAudio();
       if (isDialogOpen) {
         if (isTyping) {
           clearInterval(typingInterval);
@@ -360,15 +344,30 @@
         isDialogOpen = false;
         dialogBox.classList.add('hidden');
 
-        if (questState === 3) {
-          questState = 4;
+        if (questState === 3) questState = 4;
+
+        if (pendingQuizStart) {
+          pendingQuizStart = false;
+          overlay.classList.remove('hidden');
+          initQuizGame();
         }
+
+        if (pendingCatReward) {
+          pendingCatReward = false;
+          catCar.active = true;
+          catCar.x = worldWidth / 2 + 80;
+          catCar.y = worldHeight / 2;
+          playHornThreeTimes();
+          triggerHearts();
+        }
+
         return;
       }
 
       if (questState === 1 && !towelItem.collected && isPlayerNear(towelItem.x + 12, towelItem.y + 10)) {
         towelItem.collected = true;
         questState = 2;
+        playCollectSound();
         showDialog("Sistema 🧺", "Você encontrou a toalha de piquenique! Leve para a Mi amore.");
         return;
       }
@@ -379,24 +378,26 @@
 
         const dx = player.x - npc2.x;
         const dy = player.y - npc2.y;
-        if (Math.abs(dx) > Math.abs(dy)) {
-          npc2.direction = dx > 0 ? 1 : 2;
-        } else {
-          npc2.direction = dy > 0 ? 3 : 0;
-        }
+        if (Math.abs(dx) > Math.abs(dy)) npc2.direction = dx > 0 ? 1 : 2;
+        else npc2.direction = dy > 0 ? 3 : 0;
 
         if (questState === 0) {
           showDialog("Mi amore 💕", "Mor, vamos fazer algo? Que tal um picnic? Procure uma toalha, acho que deixei em algum lugar por aí...");
           questState = 1;
+          quest1DialogIndex = 0;
           triggerHearts();
         } else if (questState === 1) {
-          showDialog("Mi amore 💕", "Ainda não achou a toalha? Acho que esqueci ela lá para o sul do mapa!");
+          showDialog("Mi amore 💕", quest1Messages[quest1DialogIndex]);
+          if (quest1DialogIndex < quest1Messages.length - 1) quest1DialogIndex++;
         } else if (questState === 2) {
           showDialog("Mi amore 💕", "ah, obrigada mor! Vamos colocar ela em um local interessante, me siga princesa.");
           questState = 3;
           triggerHearts();
         } else if (questState === 5) {
-          showDialog("Mi amore 💕", "eu gostei, mas...cadê a comida? Vamos viver de fotossíntese mesmo Man?");
+          showDialog("Mi amore 💕", "você aceitaria jogar um jogo da memória, ou quer tentar acertar algumas perguntas sobre mim?");
+          setTimeout(() => {
+            startMinigameSelection();
+          }, 1500);
           triggerHearts();
         }
       }
@@ -405,16 +406,255 @@
     let lastInteractTime = 0;
     function handleAction(e) {
       if (e) e.preventDefault();
+      if (!overlay.classList.contains('hidden')) return;
+
       const now = Date.now();
       if (now - lastInteractTime < 300) return;
       lastInteractTime = now;
       interact();
     }
 
+    const overlay = document.getElementById('minigameOverlay');
+    const choiceContainer = document.getElementById('choiceContainer');
+    const quizContainer = document.getElementById('quizContainer');
+    const memoryContainer = document.getElementById('memoryContainer');
+
+    function startMinigameSelection() {
+      overlay.classList.remove('hidden');
+      choiceContainer.classList.remove('hidden');
+      quizContainer.classList.add('hidden');
+      memoryContainer.classList.add('hidden');
+    }
+
+    document.getElementById('btnChooseMemory').addEventListener('click', () => {
+      choiceContainer.classList.add('hidden');
+      overlay.classList.add('hidden');
+      showDialog("Mi amore 💕", "Memória? Vamos então, boa sorte");
+      setTimeout(() => {
+        overlay.classList.remove('hidden');
+        initMemoryGame();
+      }, 1800);
+    });
+
+    document.getElementById('btnChooseQuiz').addEventListener('click', () => {
+      choiceContainer.classList.add('hidden');
+      overlay.classList.add('hidden');
+      showDialog("Mi amore 💕", "Vamos para as perguntas, se você acertar todas elas, você vai receber algo...\nO que é? Você irá vê...");
+      pendingQuizStart = true;
+    });
+    const fruits = ['🍎', '🍌', '🍇', '🍓', '🍉', '🍍'];
+    let memoryCards = [], flippedCards = [];
+    let pScore = 0, aScore = 0, isAiTurn = false, memoryLock = false;
+
+    function initMemoryGame() {
+      memoryContainer.classList.remove('hidden');
+      const memoryGrid = document.getElementById('memoryGrid');
+      memoryGrid.innerHTML = '';
+      
+      const deck = [...fruits, ...fruits].sort(() => Math.random() - 0.5);
+      pScore = 0; aScore = 0; isAiTurn = false; memoryLock = false; flippedCards = [];
+      updateMemoryScores();
+
+      memoryCards = deck.map((fruit, idx) => {
+        const card = document.createElement('div');
+        card.classList.add('memory-card');
+        card.innerText = '❓';
+        card.addEventListener('click', () => onCardClick(idx));
+        memoryGrid.appendChild(card);
+        return { element: card, fruit: fruit, matched: false, flipped: false };
+      });
+    }
+
+    function updateMemoryScores() {
+      document.getElementById('playerScore').innerText = pScore;
+      document.getElementById('aiScore').innerText = aScore;
+      document.getElementById('turnIndicator').innerText = isAiTurn ? "Vez: Mi amore" : "Vez: Você";
+    }
+
+    function onCardClick(idx) {
+      if (memoryLock || isAiTurn) return;
+      const card = memoryCards[idx];
+      if (card.flipped || card.matched) return;
+
+      flipCard(idx);
+      if (flippedCards.length === 2) checkMemoryPair();
+    }
+
+    function flipCard(idx) {
+      const card = memoryCards[idx];
+      card.flipped = true;
+      card.element.innerText = card.fruit;
+      card.element.classList.add('flipped');
+      flippedCards.push(idx);
+      playTextBlip();
+    }
+
+    function unflipCard(idx) {
+      const card = memoryCards[idx];
+      card.flipped = false;
+      card.element.innerText = '❓';
+      card.element.classList.remove('flipped');
+    }
+
+    function checkMemoryPair() {
+      memoryLock = true;
+      const [idx1, idx2] = flippedCards;
+      const card1 = memoryCards[idx1], card2 = memoryCards[idx2];
+
+      if (card1.fruit === card2.fruit) {
+        playCollectSound();
+        card1.matched = card2.matched = true;
+        card1.element.classList.add('matched');
+        card2.element.classList.add('matched');
+
+        if (isAiTurn) aScore++; else pScore++;
+        flippedCards = [];
+        updateMemoryScores();
+
+        if (pScore + aScore === 6) {
+          endMemoryGame();
+          return;
+        }
+
+        memoryLock = false;
+        if (isAiTurn) setTimeout(aiTurnLogic, 800);
+      } else {
+        setTimeout(() => {
+          unflipCard(idx1);
+          unflipCard(idx2);
+          flippedCards = [];
+          isAiTurn = !isAiTurn;
+          updateMemoryScores();
+          memoryLock = false;
+          if (isAiTurn) setTimeout(aiTurnLogic, 800);
+        }, 1000);
+      }
+    }
+
+    function aiTurnLogic() {
+      if (!isAiTurn || pScore + aScore === 6) return;
+      const availableIndices = memoryCards
+        .map((c, i) => (!c.matched && !c.flipped ? i : null))
+        .filter(i => i !== null);
+
+      if (availableIndices.length < 2) return;
+
+      const pick1 = availableIndices[Math.floor(Math.random() * availableIndices.length)];
+      flipCard(pick1);
+
+      setTimeout(() => {
+        const remaining = availableIndices.filter(i => i !== pick1);
+        const pick2 = remaining[Math.floor(Math.random() * remaining.length)];
+        flipCard(pick2);
+        checkMemoryPair();
+      }, 800);
+    }
+
+    function endMemoryGame() {
+      overlay.classList.add('hidden');
+      if (aScore > pScore) {
+        showDialog("Mi amore 💕", "Perdeu otário...agora me deve a bundinha");
+      } else {
+        showDialog("Mi amore 💕", "Também não precisava humilhar...não valeu");
+      }
+    }
+
+    const questionsData = [
+      {
+        question: "Qual o meu doce preferido?",
+        correct: "ambrosia",
+        options: ["ambrosia", "doce de leite", "pudim", "beijinho"]
+      },
+      {
+        question: "Qual a minha comida preferida?",
+        correct: "você",
+        options: ["você", "panqueca", "lasanha", "pizza"]
+      },
+      {
+        question: "Qual é minha altura?",
+        correct: "1,65 cm",
+        options: ["1,65 cm", "1,62cm", "167 cm", "nenhuma das anteriores"]
+      },
+      {
+        question: "Qual a minha cor preferida?",
+        correct: "vermelho",
+        options: ["vermelho", "roxo", "preto", "azul"]
+      }
+    ];
+
+    const correctPhrases = ["nossa, muito bem!", "acertou", "aí sim", "parabéns, acertou"];
+    const wrongPhrases = ["Nossa Man..", "sabe de nada", "burro", "besta", "nem me conhece Man", "tem vergonha"];
+    
+    let currentQuestionIdx = 0;
+    let quizCorrectCount = 0;
+    let quizWrongCount = 0;
+
+    function initQuizGame() {
+      currentQuestionIdx = 0;
+      quizCorrectCount = 0;
+      quizWrongCount = 0;
+      quizContainer.classList.remove('hidden');
+      updateQuizProgress();
+      renderQuizQuestion();
+    }
+
+    function updateQuizProgress() {
+      const total = questionsData.length;
+      document.getElementById('quizBarCorrect').style.width = (quizCorrectCount / total) * 100 + '%';
+      document.getElementById('quizBarWrong').style.width = (quizWrongCount / total) * 100 + '%';
+    }
+
+    function renderQuizQuestion() {
+      const qData = questionsData[currentQuestionIdx];
+      document.getElementById('quizQuestion').innerText = qData.question;
+      const optionsDiv = document.getElementById('quizOptions');
+      optionsDiv.innerHTML = '';
+
+      const shuffledOpts = [...qData.options].sort(() => Math.random() - 0.5);
+
+      shuffledOpts.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.classList.add('btn-choice');
+        btn.innerText = opt;
+        btn.addEventListener('click', () => handleAnswer(opt === qData.correct));
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    function handleAnswer(isCorrect) {
+      overlay.classList.add('hidden');
+      
+      if (isCorrect) {
+        quizCorrectCount++;
+        playCollectSound();
+        const phrase = correctPhrases[Math.floor(Math.random() * correctPhrases.length)];
+        showDialog("Mi amore 💕", phrase);
+      } else {
+        quizWrongCount++;
+        const phrase = wrongPhrases[Math.floor(Math.random() * wrongPhrases.length)];
+        showDialog("Mi amore 💕", phrase);
+      }
+
+      updateQuizProgress();
+      currentQuestionIdx++;
+
+      setTimeout(() => {
+        if (currentQuestionIdx < questionsData.length) {
+          overlay.classList.remove('hidden');
+          renderQuizQuestion();
+        } else {
+          if (quizCorrectCount === questionsData.length) {
+            showDialog("Mi amore 💕", "parabéns, você acertou tudo, e como dito antes, tá aqui seu presentinho...");
+            pendingCatReward = true;
+          }
+        }
+      }, 2200);
+    }
+
     function updateNPC2() {
       if (questState === 4) {
         const targetX = picnicSpot.x + picnicSpot.width + 10;
-        const targetY = picnicSpot.y + 8;
+        const targetY = picnicSpot.y + 20;
 
         const dx = targetX - npc2.x;
         const dy = targetY - npc2.y;
@@ -433,7 +673,8 @@
           npc2.direction = 2;
           picnicSpot.placed = true;
           questState = 5;
-          showDialog("Mi amore 💕", "eu gostei, mas...cadê a comida? Vamos viver de fotossíntese mesmo Man?");
+          showDialog("Mi amore 💕", "você aceitaria jogar um jogo da memória, ou quer tentar acertar algumas perguntas sobre mim?");
+          setTimeout(() => { startMinigameSelection(); }, 2500);
           triggerHearts();
         }
 
@@ -453,11 +694,9 @@
       if (npc2.moveTimer >= npc2.changeDirInterval) {
         npc2.moveTimer = 0;
         npc2.changeDirInterval = Math.floor(Math.random() * 120) + 60;
-
         const action = Math.floor(Math.random() * 5);
-        if (action === 0) {
-          npc2.isMoving = false;
-        } else {
+        if (action === 0) npc2.isMoving = false;
+        else {
           npc2.isMoving = true;
           if (action === 1) npc2.direction = 0;
           if (action === 2) npc2.direction = 3;
@@ -480,6 +719,48 @@
       } else {
         npc2.frameX = 0;
         npc2AnimTimer = 0;
+      }
+    }
+
+    function updateCatCar() {
+      if (!catCar.active) return;
+
+      // Movimento autônomo pelo mapa
+      catCar.moveTimer++;
+      if (catCar.moveTimer >= catCar.changeDirInterval) {
+        catCar.moveTimer = 0;
+        catCar.changeDirInterval = Math.floor(Math.random() * 100) + 50;
+        const action = Math.floor(Math.random() * 5);
+        if (action === 0) {
+          catCar.isMoving = false;
+        } else {
+          catCar.isMoving = true;
+          catCar.direction = Math.floor(Math.random() * 4); // 0: cima, 1: direita, 2: esquerda, 3: baixo
+        }
+      }
+
+      if (catCar.isMoving) {
+        if (catCar.direction === 0 && catCar.y > 0) catCar.y -= catCar.speed;
+        if (catCar.direction === 3 && catCar.y + catCar.height < worldHeight) catCar.y += catCar.speed;
+        if (catCar.direction === 2 && catCar.x > 0) catCar.x -= catCar.speed;
+        if (catCar.direction === 1 && catCar.x + catCar.width < worldWidth) catCar.x += catCar.speed;
+      }
+
+      // Verifica proximidade com o personagem principal para dar apitinhos
+      const distToPlayer = Math.hypot(
+        (player.x + player.width / 2) - (catCar.x + catCar.width / 2),
+        (player.y + player.height / 2) - (catCar.y + catCar.height / 2)
+      );
+
+      if (distToPlayer < 60) {
+        if (!catCar.nearPlayer) {
+          catCar.nearPlayer = true;
+          playHornSound();
+        }
+      } else {
+        if (distToPlayer > 85) {
+          catCar.nearPlayer = false;
+        }
       }
     }
 
@@ -509,6 +790,7 @@
       }
 
       if (player.isMoving) {
+        playStepSound();
         playerAnimTimer++;
         if (playerAnimTimer >= animSpeed) {
           player.frameX = (player.frameX + 1) % COLS;
@@ -518,6 +800,8 @@
         player.frameX = 0;
         playerAnimTimer = 0;
       }
+
+      updateCatCar();
 
       for (let i = hearts.length - 1; i >= 0; i--) {
         let h = hearts[i];
@@ -530,7 +814,6 @@
       updateNPC2();
       camera.update();
     }
-
     function drawPixelHeart(hx, hy) {
       ctx.fillStyle = '#ff3366';
       ctx.fillRect(hx + 1, hy, 2, 1);
@@ -540,6 +823,15 @@
       ctx.fillRect(hx + 1, hy + 3, 5, 1);
       ctx.fillRect(hx + 2, hy + 4, 3, 1);
       ctx.fillRect(hx + 3, hy + 5, 1, 1);
+    }
+
+    function drawShadow(x, y, radiusX, radiusY) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.ellipse(x, y, radiusX, radiusY, 0, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(10, 20, 10, 0.35)';
+      ctx.fill();
+      ctx.restore();
     }
 
     function drawPicnicBlanket(x, y, w, h) {
@@ -559,10 +851,21 @@
       ctx.strokeRect(x, y, w, h);
     }
 
+    function drawTree(x, y) {
+      ctx.fillStyle = '#795548';
+      ctx.fillRect(x + 10, y + 20, 12, 16);
+      ctx.fillStyle = '#2e7d32';
+      ctx.fillRect(x, y, 32, 24);
+      ctx.fillStyle = '#1b5e20';
+      ctx.fillRect(x + 4, y + 4, 24, 16);
+    }
+
     function draw() {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
 
       ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.scale(zoomLevel, zoomLevel);
       ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
 
       ctx.fillStyle = '#4caf50';
@@ -576,11 +879,42 @@
         }
       }
 
+      drawShadow(166, 182, 18, 7);
+      drawShadow(616, 232, 18, 7);
+      drawShadow(316, 682, 18, 7);
+      drawShadow(666, 632, 18, 7);
+
+      drawTree(150, 150);
+      drawTree(600, 200);
+      drawTree(300, 650);
+      drawTree(650, 600);
+
       if (picnicSpot.placed) {
         drawPicnicBlanket(picnicSpot.x, picnicSpot.y, picnicSpot.width, picnicSpot.height);
+
+        if (lanchesSprite.complete && lanchesSprite.naturalWidth !== 0) {
+          const frameW = lanchesSprite.width / 2;
+          const frameH = lanchesSprite.height / 2;
+          const maxDim = 38;
+          const aspect = frameW / frameH;
+          let drawW = maxDim, drawH = maxDim;
+          if (aspect > 1) drawH = maxDim / aspect; else drawW = maxDim * aspect;
+
+          const margin = 8;
+          const leftX = picnicSpot.x + margin + (maxDim - drawW) / 2;
+          const rightX = picnicSpot.x + picnicSpot.width - maxDim - margin + (maxDim - drawW) / 2;
+          const topY = picnicSpot.y + margin + (maxDim - drawH) / 2;
+          const bottomY = picnicSpot.y + picnicSpot.height - maxDim - margin + (maxDim - drawH) / 2;
+
+          ctx.drawImage(lanchesSprite, 0, 0, frameW, frameH, leftX, topY, drawW, drawH);
+          ctx.drawImage(lanchesSprite, frameW, 0, frameW, frameH, rightX, topY, drawW, drawH);
+          ctx.drawImage(lanchesSprite, 0, frameH, frameW, frameH, leftX, bottomY, drawW, drawH);
+          ctx.drawImage(lanchesSprite, frameW, frameH, frameW, frameH, rightX, bottomY, drawW, drawH);
+        }
       }
 
       if (questState === 1 && !towelItem.collected) {
+        drawShadow(towelItem.x + 12, towelItem.y + 18, 10, 4);
         ctx.fillStyle = '#e53935';
         ctx.fillRect(towelItem.x, towelItem.y, towelItem.width, towelItem.height);
         ctx.fillStyle = '#ffffff';
@@ -590,22 +924,19 @@
         ctx.fillText('🧺', towelItem.x + 4, towelItem.y - 4);
       }
 
-      drawTree(150, 150);
-      drawTree(600, 200);
-      drawTree(300, 650);
-      drawTree(650, 600);
+      drawShadow(player.x + player.width / 2, player.y + player.height - 2, 11, 4);
+      drawShadow(npc2.x + npc2.width / 2, npc2.y + npc2.height - 2, 11, 4);
+
+      if (catCar.active) {
+        drawShadow(catCar.x + catCar.width / 2, catCar.y + catCar.height - 2, 12, 5);
+      }
 
       if (npcSprite.complete && npcSprite.naturalWidth !== 0) {
         const spriteWidth = npcSprite.width / COLS;
         const spriteHeight = npcSprite.height / ROWS;
         const sx = player.frameX * spriteWidth;
         const sy = player.direction * spriteHeight;
-
-        ctx.drawImage(
-          npcSprite,
-          sx, sy, spriteWidth, spriteHeight,
-          Math.round(player.x), Math.round(player.y), player.width, player.height
-        );
+        ctx.drawImage(npcSprite, sx, sy, spriteWidth, spriteHeight, Math.round(player.x), Math.round(player.y), player.width, player.height);
       }
 
       if (npc2Sprite.complete && npc2Sprite.naturalWidth !== 0) {
@@ -613,12 +944,24 @@
         const spriteHeight = npc2Sprite.height / ROWS;
         const sx = npc2.frameX * spriteWidth;
         const sy = npc2.direction * spriteHeight;
+        ctx.drawImage(npc2Sprite, sx, sy, spriteWidth, spriteHeight, Math.round(npc2.x), Math.round(npc2.y), npc2.width, npc2.height);
+      }
 
-        ctx.drawImage(
-          npc2Sprite,
-          sx, sy, spriteWidth, spriteHeight,
-          Math.round(npc2.x), Math.round(npc2.y), npc2.width, npc2.height
-        );
+      if (catCar.active && catSprite.complete && catSprite.naturalWidth !== 0) {
+        ctx.drawImage(catSprite, 0, 0, catSprite.width, catSprite.height, Math.round(catCar.x), Math.round(catCar.y), catCar.width, catCar.height);
+      }
+
+      if (npcHasDialogue()) {
+        const exX = Math.round(npc2.x + npc2.width / 2);
+        const exY = Math.round(npc2.y - 6);
+        ctx.save();
+        ctx.font = 'bold 16px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#000000';
+        ctx.fillText('!', exX + 1, exY + 1);
+        ctx.fillStyle = '#ffeb3b';
+        ctx.fillText('!', exX, exY);
+        ctx.restore();
       }
 
       for (let h of hearts) {
@@ -626,15 +969,6 @@
       }
 
       ctx.restore();
-    }
-
-    function drawTree(x, y) {
-      ctx.fillStyle = '#795548';
-      ctx.fillRect(x + 10, y + 20, 12, 16);
-      ctx.fillStyle = '#2e7d32';
-      ctx.fillRect(x, y, 32, 24);
-      ctx.fillStyle = '#1b5e20';
-      ctx.fillRect(x + 4, y + 4, 24, 16);
     }
 
     function gameLoop() {
@@ -645,9 +979,8 @@
 
     function bindTouch(id, direction) {
       const btn = document.getElementById(id);
-      const press = (e) => { e.preventDefault(); keys[direction] = true; };
+      const press = (e) => { e.preventDefault(); keys[direction] = true; initAudio(); };
       const release = (e) => { e.preventDefault(); keys[direction] = false; };
-
       btn.addEventListener('touchstart', press, { passive: false });
       btn.addEventListener('touchend', release, { passive: false });
       btn.addEventListener('mousedown', press);
@@ -668,6 +1001,7 @@
     dialogBox.addEventListener('click', handleAction);
 
     window.addEventListener('keydown', (e) => {
+      initAudio();
       if (e.key === 'ArrowUp' || e.key === 'w') keys.up = true;
       if (e.key === 'ArrowDown' || e.key === 's') keys.down = true;
       if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
