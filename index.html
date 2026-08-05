@@ -1,0 +1,688 @@
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Jogo Pixel Mobile - Com Efeito Undertale e Espaçamento Correto</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+    }
+
+    body {
+      background-color: #121212;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-around;
+      height: 100vh;
+      font-family: sans-serif;
+      overflow: hidden;
+    }
+
+    .game-container {
+      position: relative;
+      display: inline-block;
+    }
+
+    #gameCanvas {
+      background-color: #388e3c;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      border: 4px solid #1b5e20;
+      border-radius: 8px;
+      box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+      display: block;
+    }
+
+    .dialog-box {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(20, 15, 25, 0.94);
+      border: 2px solid #f48fb1;
+      border-radius: 8px;
+      padding: 8px 12px;
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.6);
+      z-index: 10;
+      cursor: pointer;
+    }
+
+    .dialog-box.hidden {
+      display: none;
+    }
+
+    .dialog-name {
+      font-size: 11px;
+      font-weight: bold;
+      color: #f48fb1;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+    }
+
+    .dialog-text {
+      font-size: 13px;
+      line-height: 1.3;
+      color: #e0e0e0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .dialog-hint {
+      font-size: 9px;
+      color: #888;
+      text-align: right;
+      margin-top: 4px;
+    }
+
+    .controls-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 90%;
+      max-width: 320px;
+      margin-bottom: 10px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(3, 55px);
+      grid-template-rows: repeat(3, 55px);
+      gap: 6px;
+    }
+
+    .btn {
+      background-color: #2a2a2a;
+      color: #ffffff;
+      border: 2px solid #444;
+      border-radius: 12px;
+      font-size: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #111;
+      cursor: pointer;
+    }
+
+    .btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #111;
+      background-color: #444;
+    }
+
+    .btn-up { grid-column: 2; grid-row: 1; }
+    .btn-left { grid-column: 1; grid-row: 2; }
+    .btn-right { grid-column: 3; grid-row: 2; }
+    .btn-down { grid-column: 2; grid-row: 3; }
+
+    .btn-action {
+      width: 70px;
+      height: 70px;
+      border-radius: 50%;
+      background-color: #e91e63;
+      border: 2px solid #f48fb1;
+      font-size: 28px;
+    }
+
+    .btn-action:active {
+      background-color: #c2185b;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="game-container">
+    <canvas id="gameCanvas" width="256" height="256"></canvas>
+    
+    <div id="dialogBox" class="dialog-box hidden">
+      <div class="dialog-name" id="dialogName">Mi amore 💕</div>
+      <div class="dialog-text" id="dialogText">...</div>
+      <div class="dialog-hint">Toque para continuar</div>
+    </div>
+  </div>
+
+  <div class="controls-wrapper">
+    <div class="controls">
+      <button class="btn btn-up" id="btnUp">▲</button>
+      <button class="btn btn-left" id="btnLeft">◄</button>
+      <button class="btn btn-right" id="btnRight">►</button>
+      <button class="btn btn-down" id="btnDown">▼</button>
+    </div>
+
+    <button class="btn btn-action" id="btnAction">💬</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+    const dialogBox = document.getElementById('dialogBox');
+    const dialogText = document.getElementById('dialogText');
+    const dialogName = document.getElementById('dialogName');
+
+    ctx.imageSmoothingEnabled = false;
+
+    // --- SISTEMA DE ÁUDIO ESTILO UNDERTALE ---
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+      if (audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playTextBlip() {
+      try {
+        initAudio();
+        if (!audioCtx) return;
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(320 + Math.random() * 80, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.04, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.04);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.04);
+      } catch (e) {
+        // Ignora limitações de áudio se existirem
+      }
+    }
+
+    // --- CONTROLE DE DIGITAÇÃO CORRIGIDO ---
+    let currentFullText = "";
+    let displayedText = "";
+    let charIndex = 0;
+    let typingInterval = null;
+    let isTyping = false;
+
+    const npcSprite = new Image();
+    npcSprite.src = 'npc.png';
+
+    const npc2Sprite = new Image();
+    npc2Sprite.src = 'npc2.png';
+
+    const COLS = 4;
+    const ROWS = 4;
+
+    const worldWidth = 800;
+    const worldHeight = 800;
+
+    let isDialogOpen = false;
+    let hearts = [];
+
+    let questState = 0;
+
+    const towelItem = {
+      x: 180,
+      y: 700,
+      width: 24,
+      height: 20,
+      collected: false
+    };
+
+    const picnicSpot = {
+      x: worldWidth / 2 - 24,
+      y: worldHeight / 2 - 24,
+      width: 48,
+      height: 48,
+      placed: false
+    };
+
+    const player = {
+      x: worldWidth / 2 - 16,
+      y: worldHeight / 2 - 16,
+      width: 32,
+      height: 32,
+      speed: 2,
+      direction: 3,
+      frameX: 0,
+      isMoving: false
+    };
+
+    const npc2 = {
+      x: worldWidth / 2 + 40,
+      y: worldHeight / 2 - 16,
+      width: 32,
+      height: 32,
+      speed: 1.2,
+      direction: 3,
+      frameX: 0,
+      isMoving: false,
+      moveTimer: 0,
+      changeDirInterval: 90
+    };
+
+    const camera = {
+      x: 0,
+      y: 0,
+      update: function() {
+        this.x = player.x + player.width / 2 - canvas.width / 2;
+        this.y = player.y + player.height / 2 - canvas.height / 2;
+        this.x = Math.max(0, Math.min(this.x, worldWidth - canvas.width));
+        this.y = Math.max(0, Math.min(this.y, worldHeight - canvas.height));
+      }
+    };
+
+    let playerAnimTimer = 0;
+    let npc2AnimTimer = 0;
+    const animSpeed = 8;
+
+    const keys = { up: false, down: false, left: false, right: false };
+
+    function resetKeys() {
+      keys.up = false;
+      keys.down = false;
+      keys.left = false;
+      keys.right = false;
+    }
+
+    function isPlayerNear(targetX, targetY, range = 48) {
+      const pCenterX = player.x + player.width / 2;
+      const pCenterY = player.y + player.height / 2;
+      const dist = Math.hypot(pCenterX - targetX, pCenterY - targetY);
+      return dist < range;
+    }
+
+    function spawnHeart() {
+      hearts.push({
+        x: npc2.x + 10 + (Math.random() * 12 - 6),
+        y: npc2.y - 4,
+        vy: -0.6 - Math.random() * 0.3,
+        vx: (Math.random() - 0.5) * 0.4,
+        life: 45
+      });
+    }
+
+    function triggerHearts() {
+      for (let i = 0; i < 4; i++) {
+        setTimeout(() => spawnHeart(), i * 250);
+      }
+    }
+
+    function showDialog(name, text) {
+      initAudio();
+      dialogName.textContent = name;
+      currentFullText = text;
+      displayedText = "";
+      dialogText.textContent = "";
+      charIndex = 0;
+      isDialogOpen = true;
+      isTyping = true;
+      resetKeys();
+      dialogBox.classList.remove('hidden');
+
+      if (typingInterval) clearInterval(typingInterval);
+
+      typingInterval = setInterval(() => {
+        if (charIndex < currentFullText.length) {
+          const char = currentFullText.charAt(charIndex);
+          displayedText += char;
+          dialogText.textContent = displayedText;
+          
+          if (char !== ' ' && charIndex % 2 === 0) {
+            playTextBlip();
+          }
+          charIndex++;
+        } else {
+          clearInterval(typingInterval);
+          isTyping = false;
+        }
+      }, 30);
+    }
+
+    function interact() {
+      if (isDialogOpen) {
+        if (isTyping) {
+          clearInterval(typingInterval);
+          dialogText.textContent = currentFullText;
+          isTyping = false;
+          return;
+        }
+
+        isDialogOpen = false;
+        dialogBox.classList.add('hidden');
+
+        if (questState === 3) {
+          questState = 4;
+        }
+        return;
+      }
+
+      if (questState === 1 && !towelItem.collected && isPlayerNear(towelItem.x + 12, towelItem.y + 10)) {
+        towelItem.collected = true;
+        questState = 2;
+        showDialog("Sistema 🧺", "Você encontrou a toalha de piquenique! Leve para a Mi amore.");
+        return;
+      }
+
+      if (isPlayerNear(npc2.x + 16, npc2.y + 16)) {
+        npc2.isMoving = false;
+        npc2.frameX = 0;
+
+        const dx = player.x - npc2.x;
+        const dy = player.y - npc2.y;
+        if (Math.abs(dx) > Math.abs(dy)) {
+          npc2.direction = dx > 0 ? 1 : 2;
+        } else {
+          npc2.direction = dy > 0 ? 3 : 0;
+        }
+
+        if (questState === 0) {
+          showDialog("Mi amore 💕", "Mor, vamos fazer algo? Que tal um picnic? Procure uma toalha, acho que deixei em algum lugar por aí...");
+          questState = 1;
+          triggerHearts();
+        } else if (questState === 1) {
+          showDialog("Mi amore 💕", "Ainda não achou a toalha? Acho que esqueci ela lá para o sul do mapa!");
+        } else if (questState === 2) {
+          showDialog("Mi amore 💕", "ah, obrigada mor! Vamos colocar ela em um local interessante, me siga princesa.");
+          questState = 3;
+          triggerHearts();
+        } else if (questState === 5) {
+          showDialog("Mi amore 💕", "eu gostei, mas...cadê a comida? Vamos viver de fotossíntese mesmo Man?");
+          triggerHearts();
+        }
+      }
+    }
+
+    let lastInteractTime = 0;
+    function handleAction(e) {
+      if (e) e.preventDefault();
+      const now = Date.now();
+      if (now - lastInteractTime < 300) return;
+      lastInteractTime = now;
+      interact();
+    }
+
+    function updateNPC2() {
+      if (questState === 4) {
+        const targetX = picnicSpot.x + picnicSpot.width + 10;
+        const targetY = picnicSpot.y + 8;
+
+        const dx = targetX - npc2.x;
+        const dy = targetY - npc2.y;
+
+        if (Math.abs(dx) > 2) {
+          npc2.isMoving = true;
+          npc2.x += Math.sign(dx) * npc2.speed;
+          npc2.direction = dx > 0 ? 1 : 2;
+        } else if (Math.abs(dy) > 2) {
+          npc2.isMoving = true;
+          npc2.y += Math.sign(dy) * npc2.speed;
+          npc2.direction = dy > 0 ? 3 : 0;
+        } else {
+          npc2.isMoving = false;
+          npc2.frameX = 0;
+          npc2.direction = 2;
+          picnicSpot.placed = true;
+          questState = 5;
+          showDialog("Mi amore 💕", "eu gostei, mas...cadê a comida? Vamos viver de fotossíntese mesmo Man?");
+          triggerHearts();
+        }
+
+        if (npc2.isMoving) {
+          npc2AnimTimer++;
+          if (npc2AnimTimer >= animSpeed) {
+            npc2.frameX = (npc2.frameX + 1) % COLS;
+            npc2AnimTimer = 0;
+          }
+        }
+        return;
+      }
+
+      if (isDialogOpen || questState === 5) return;
+
+      npc2.moveTimer++;
+      if (npc2.moveTimer >= npc2.changeDirInterval) {
+        npc2.moveTimer = 0;
+        npc2.changeDirInterval = Math.floor(Math.random() * 120) + 60;
+
+        const action = Math.floor(Math.random() * 5);
+        if (action === 0) {
+          npc2.isMoving = false;
+        } else {
+          npc2.isMoving = true;
+          if (action === 1) npc2.direction = 0;
+          if (action === 2) npc2.direction = 3;
+          if (action === 3) npc2.direction = 2;
+          if (action === 4) npc2.direction = 1;
+        }
+      }
+
+      if (npc2.isMoving) {
+        if (npc2.direction === 0 && npc2.y > 0) npc2.y -= npc2.speed;
+        if (npc2.direction === 3 && npc2.y + npc2.height < worldHeight) npc2.y += npc2.speed;
+        if (npc2.direction === 2 && npc2.x > 0) npc2.x -= npc2.speed;
+        if (npc2.direction === 1 && npc2.x + npc2.width < worldWidth) npc2.x += npc2.speed;
+
+        npc2AnimTimer++;
+        if (npc2AnimTimer >= animSpeed) {
+          npc2.frameX = (npc2.frameX + 1) % COLS;
+          npc2AnimTimer = 0;
+        }
+      } else {
+        npc2.frameX = 0;
+        npc2AnimTimer = 0;
+      }
+    }
+
+    function update() {
+      player.isMoving = false;
+
+      if (!isDialogOpen) {
+        if (keys.up) {
+          if (player.y > 0) player.y -= player.speed;
+          player.direction = 0;
+          player.isMoving = true;
+        } else if (keys.down) {
+          if (player.y + player.height < worldHeight) player.y += player.speed;
+          player.direction = 3;
+          player.isMoving = true;
+        }
+
+        if (keys.left) {
+          if (player.x > 0) player.x -= player.speed;
+          player.direction = 2;
+          player.isMoving = true;
+        } else if (keys.right) {
+          if (player.x + player.width < worldWidth) player.x += player.speed;
+          player.direction = 1;
+          player.isMoving = true;
+        }
+      }
+
+      if (player.isMoving) {
+        playerAnimTimer++;
+        if (playerAnimTimer >= animSpeed) {
+          player.frameX = (player.frameX + 1) % COLS;
+          playerAnimTimer = 0;
+        }
+      } else {
+        player.frameX = 0;
+        playerAnimTimer = 0;
+      }
+
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        let h = hearts[i];
+        h.y += h.vy;
+        h.x += h.vx;
+        h.life--;
+        if (h.life <= 0) hearts.splice(i, 1);
+      }
+
+      updateNPC2();
+      camera.update();
+    }
+
+    function drawPixelHeart(hx, hy) {
+      ctx.fillStyle = '#ff3366';
+      ctx.fillRect(hx + 1, hy, 2, 1);
+      ctx.fillRect(hx + 4, hy, 2, 1);
+      ctx.fillRect(hx, hy + 1, 7, 1);
+      ctx.fillRect(hx, hy + 2, 7, 1);
+      ctx.fillRect(hx + 1, hy + 3, 5, 1);
+      ctx.fillRect(hx + 2, hy + 4, 3, 1);
+      ctx.fillRect(hx + 3, hy + 5, 1, 1);
+    }
+
+    function drawPicnicBlanket(x, y, w, h) {
+      const tileSize = 8;
+      ctx.fillStyle = '#e53935';
+      ctx.fillRect(x, y, w, h);
+      ctx.fillStyle = '#ffffff';
+      for (let r = 0; r < h; r += tileSize) {
+        for (let c = 0; c < w; c += tileSize) {
+          if ((r / tileSize + c / tileSize) % 2 === 0) {
+            ctx.fillRect(x + c, y + r, tileSize, tileSize);
+          }
+        }
+      }
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(x, y, w, h);
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.save();
+      ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
+
+      ctx.fillStyle = '#4caf50';
+      ctx.fillRect(0, 0, worldWidth, worldHeight);
+
+      ctx.fillStyle = '#43a047';
+      for (let x = 0; x < worldWidth; x += 64) {
+        for (let y = 0; y < worldHeight; y += 64) {
+          ctx.fillRect(x + 8, y + 8, 8, 8);
+          ctx.fillRect(x + 40, y + 32, 6, 6);
+        }
+      }
+
+      if (picnicSpot.placed) {
+        drawPicnicBlanket(picnicSpot.x, picnicSpot.y, picnicSpot.width, picnicSpot.height);
+      }
+
+      if (questState === 1 && !towelItem.collected) {
+        ctx.fillStyle = '#e53935';
+        ctx.fillRect(towelItem.x, towelItem.y, towelItem.width, towelItem.height);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(towelItem.x + 4, towelItem.y + 4, 16, 12);
+        ctx.fillStyle = '#fff';
+        ctx.font = '10px sans-serif';
+        ctx.fillText('🧺', towelItem.x + 4, towelItem.y - 4);
+      }
+
+      drawTree(150, 150);
+      drawTree(600, 200);
+      drawTree(300, 650);
+      drawTree(650, 600);
+
+      if (npcSprite.complete && npcSprite.naturalWidth !== 0) {
+        const spriteWidth = npcSprite.width / COLS;
+        const spriteHeight = npcSprite.height / ROWS;
+        const sx = player.frameX * spriteWidth;
+        const sy = player.direction * spriteHeight;
+
+        ctx.drawImage(
+          npcSprite,
+          sx, sy, spriteWidth, spriteHeight,
+          Math.round(player.x), Math.round(player.y), player.width, player.height
+        );
+      }
+
+      if (npc2Sprite.complete && npc2Sprite.naturalWidth !== 0) {
+        const spriteWidth = npc2Sprite.width / COLS;
+        const spriteHeight = npc2Sprite.height / ROWS;
+        const sx = npc2.frameX * spriteWidth;
+        const sy = npc2.direction * spriteHeight;
+
+        ctx.drawImage(
+          npc2Sprite,
+          sx, sy, spriteWidth, spriteHeight,
+          Math.round(npc2.x), Math.round(npc2.y), npc2.width, npc2.height
+        );
+      }
+
+      for (let h of hearts) {
+        drawPixelHeart(Math.round(h.x), Math.round(h.y));
+      }
+
+      ctx.restore();
+    }
+
+    function drawTree(x, y) {
+      ctx.fillStyle = '#795548';
+      ctx.fillRect(x + 10, y + 20, 12, 16);
+      ctx.fillStyle = '#2e7d32';
+      ctx.fillRect(x, y, 32, 24);
+      ctx.fillStyle = '#1b5e20';
+      ctx.fillRect(x + 4, y + 4, 24, 16);
+    }
+
+    function gameLoop() {
+      update();
+      draw();
+      requestAnimationFrame(gameLoop);
+    }
+
+    function bindTouch(id, direction) {
+      const btn = document.getElementById(id);
+      const press = (e) => { e.preventDefault(); keys[direction] = true; };
+      const release = (e) => { e.preventDefault(); keys[direction] = false; };
+
+      btn.addEventListener('touchstart', press, { passive: false });
+      btn.addEventListener('touchend', release, { passive: false });
+      btn.addEventListener('mousedown', press);
+      btn.addEventListener('mouseup', release);
+      btn.addEventListener('mouseleave', release);
+    }
+
+    bindTouch('btnUp', 'up');
+    bindTouch('btnDown', 'down');
+    bindTouch('btnLeft', 'left');
+    bindTouch('btnRight', 'right');
+
+    const actionBtn = document.getElementById('btnAction');
+    actionBtn.addEventListener('touchstart', handleAction, { passive: false });
+    actionBtn.addEventListener('click', handleAction);
+
+    dialogBox.addEventListener('touchstart', handleAction, { passive: false });
+    dialogBox.addEventListener('click', handleAction);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w') keys.up = true;
+      if (e.key === 'ArrowDown' || e.key === 's') keys.down = true;
+      if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = true;
+      if (e.key === 'e' || e.key === ' ') handleAction(e);
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowUp' || e.key === 'w') keys.up = false;
+      if (e.key === 'ArrowDown' || e.key === 's') keys.down = false;
+      if (e.key === 'ArrowLeft' || e.key === 'a') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+    });
+
+    gameLoop();
+  </script>
+</body>
+</html>
